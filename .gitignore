@@ -7,3 +7,4 @@ node_modules/
 openspec
 dictionary.json.original
 screenshots
+dist/

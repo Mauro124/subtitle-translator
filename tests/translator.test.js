@@ -201,3 +201,28 @@ test('checkAndTranslateText uses on-device translator fallback when available', 
   assert.equal(instance.onDeviceCache.get('serendipity'), 'serendipia');
 });
 
+test('checkAndTranslateText matches contracted and expanded phrases bidirectionally', () => {
+  const SubtitleTranslator = loadTranslatorClass();
+  const instance = Object.create(SubtitleTranslator.prototype);
+  instance.selectedLevelValue = 1;
+  instance.showConnectors = true;
+  instance.processDictionary({
+    'do not worry': { translation: 'no te preocupes', level: 'A1' },
+    "i can't stand it": { translation: 'no lo soporto', level: 'A2' },
+    'going to': { translation: 'ir a', level: 'A1' },
+  });
+
+  const injected = [];
+  instance.injectTranslation = (_node, start, end, translation) => {
+    injected.push(translation);
+  };
+
+  instance.checkAndTranslateText({ textContent: "Don't worry, I cannot stand it" }, false);
+  assert.deepEqual(injected, ['no te preocupes', 'no lo soporto']);
+
+  injected.length = 0;
+  instance.checkAndTranslateText({ textContent: 'gonna' }, false);
+  assert.deepEqual(injected, ['ir a']);
+});
+
+

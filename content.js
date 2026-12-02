@@ -26,6 +26,31 @@ const IRREGULAR_FORMS = {
   feet: 'foot', mice: 'mouse', better: 'good', best: 'good', worse: 'bad', worst: 'bad'
 };
 
+const CONTRACTION_MAP = {
+  "i'm": 'i am', "you're": 'you are', "we're": 'we are', "they're": 'they are',
+  "he's": 'he is', "she's": 'she is', "it's": 'it is', "that's": 'that is',
+  "there's": 'there is', "here's": 'here is', "what's": 'what is', "who's": 'who is',
+  "where's": 'where is', "how's": 'how is', "let's": 'let us',
+  "i've": 'i have', "you've": 'you have', "we've": 'we have', "they've": 'they have',
+  "would've": 'would have', "could've": 'could have', "should've": 'should have',
+  "i'll": 'i will', "you'll": 'you will', "he'll": 'he will', "she'll": 'she will',
+  "it'll": 'it will', "we'll": 'we will', "they'll": 'they will',
+  "i'd": 'i would', "you'd": 'you would', "he'd": 'he would', "she'd": 'she would',
+  "we'd": 'we would', "they'd": 'they would',
+  "don't": 'do not', "doesn't": 'does not', "didn't": 'did not',
+  "can't": 'cannot', "couldn't": 'could not', "won't": 'will not',
+  "wouldn't": 'would not', "shouldn't": 'should not', "mustn't": 'must not',
+  "isn't": 'is not', "aren't": 'are not', "wasn't": 'was not', "weren't": 'were not',
+  "haven't": 'have not', "hasn't": 'has not', "hadn't": 'had not',
+  gonna: 'going to', wanna: 'want to', gotta: 'got to'
+};
+
+const CONTRACTION_RE = new RegExp(`\\b(${Object.keys(CONTRACTION_MAP).join('|')})\\b`, 'g');
+
+function expandContractions(text) {
+  return text.replace(CONTRACTION_RE, (m) => CONTRACTION_MAP[m] || m);
+}
+
 class SubtitleTranslator {
   constructor() {
     this.overlay = null;
@@ -41,6 +66,8 @@ class SubtitleTranslator {
     this.onDeviceTranslator = null;
     this.onDeviceCache = new Map();
     this.onDevicePending = new Set();
+    this.pendingWordsCount = 0;
+    this.statsFlushTimeout = null;
     
     // Appearance defaults
     this.labelColor      = '#00ff00';
@@ -186,6 +213,14 @@ class SubtitleTranslator {
       }
     }
 
+    // Index expanded contraction forms for multi-word phrases without overwriting exact keys
+    for (const [key, value] of Array.from(DICTIONARY.entries())) {
+      const expanded = expandContractions(key);
+      if (expanded !== key && !DICTIONARY.has(expanded)) {
+        DICTIONARY.set(expanded, value);
+      }
+    }
+
     this.isDictionaryLoaded = true;
   }
 
@@ -269,6 +304,13 @@ class SubtitleTranslator {
         const video = findElementRecursive(document.body, 'video');
         if (video) this.setupOverlay(video);
       }, 500);
+    });
+
+    // 3. Flush stats before tab hides/closes
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && this.pendingWordsCount > 0) {
+        this.flushWordStats();
+      }
     });
   }
 
@@ -401,6 +443,12 @@ class SubtitleTranslator {
       if (baseEntry) return baseEntry;
     }
 
+    const expanded = expandContractions(word);
+    if (expanded !== word) {
+      const expandedEntry = DICTIONARY.get(expanded);
+      if (expandedEntry) return expandedEntry;
+    }
+
     if (word.length <= 3) return undefined;
 
     const candidates = [];
@@ -496,7 +544,7 @@ class SubtitleTranslator {
         const candidate  = originalText.slice(firstToken.start, lastToken.end).toLowerCase()
           .replace(/[\u2018\u2019]/g, "'");
 
-        const entry = DICTIONARY.get(candidate);
+        const entry = DICTIONARY.get(candidate) || DICTIONARY.get(expandContractions(candidate));
         if (entry) {
           const lvl = LEVEL_MAP[entry.level] || 6;
           if (lvl >= this.selectedLevelValue) {
@@ -602,6 +650,31 @@ class SubtitleTranslator {
     return { centerX: clampedX, top: clampedBaseTop, box: candidate };
   }
 
+  recordWordTranslation() {
+    this.pendingWordsCount += 1;
+    if (!this.statsFlushTimeout) {
+      this.statsFlushTimeout = setTimeout(() => {
+        this.flushWordStats();
+      }, 5000);
+    }
+  }
+
+  async flushWordStats() {
+    if (this.statsFlushTimeout) {
+      clearTimeout(this.statsFlushTimeout);
+      this.statsFlushTimeout = null;
+    }
+    const delta = this.pendingWordsCount;
+    if (delta <= 0) return;
+    this.pendingWordsCount = 0;
+
+    try {
+      if (!chrome?.storage?.local) return;
+      const { wordsTranslated = 0 } = await chrome.storage.local.get(['wordsTranslated']);
+      await chrome.storage.local.set({ wordsTranslated: wordsTranslated + delta });
+    } catch (e) {}
+  }
+
   injectTranslation(textNode, startOffset, endOffset, translation, isConnector = false) {
     if (!this.overlay) return;
 
@@ -628,6 +701,7 @@ class SubtitleTranslator {
       label.style.transform = 'translateX(-50%)';
 
       this.overlay.appendChild(label);
+      this.recordWordTranslation();
 
       const lw = label.offsetWidth;
       const lh = label.offsetHeight;

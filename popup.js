@@ -37,8 +37,22 @@ document.addEventListener('DOMContentLoaded', () => {
   const resetBtn         = document.getElementById('reset-btn');
   const reloadBtn        = document.getElementById('reload-btn');
 
-  // ── Load persisted settings ───────────────────────────────────────────────
-  chrome.storage.local.get(Object.keys(DEFAULTS), (stored) => {
+  const wordsCountEl     = document.getElementById('words-count');
+  const supportNudge     = document.getElementById('support-nudge');
+  const nudgeWordsEl     = document.getElementById('nudge-words');
+  const nudgeSnoozeBtn   = document.getElementById('nudge-snooze');
+  const nudgeNeverBtn    = document.getElementById('nudge-never');
+
+  const NUDGE_THRESHOLD = 100;
+  const SNOOZE_MS = 7 * 24 * 60 * 60 * 1000;
+
+  // ── Load persisted settings & stats ───────────────────────────────────────
+  chrome.storage.local.get([
+    ...Object.keys(DEFAULTS),
+    'wordsTranslated',
+    'supportNudgeDismissed',
+    'supportSnoozeUntil'
+  ], (stored) => {
     const s = { ...DEFAULTS, ...stored };
 
     // Master Toggle
@@ -58,7 +72,32 @@ document.addEventListener('DOMContentLoaded', () => {
     markActivePreset(colorPresets,    s.labelColor);
     markActivePreset(connectorPresets, s.connectorColor);
     updatePreview(s.labelColor, s.labelFontSize, s.labelFontFamily, s.connectorColor, s.showConnectors);
+
+    // Stats & Smart Support Nudge
+    const count = stored.wordsTranslated || 0;
+    const formatted = count.toLocaleString();
+    if (wordsCountEl) wordsCountEl.textContent = formatted;
+    if (nudgeWordsEl) nudgeWordsEl.textContent = formatted;
+
+    const snoozed = stored.supportSnoozeUntil && Date.now() < stored.supportSnoozeUntil;
+    if (supportNudge && count >= NUDGE_THRESHOLD && !stored.supportNudgeDismissed && !snoozed) {
+      supportNudge.hidden = false;
+    }
   });
+
+  if (nudgeSnoozeBtn) {
+    nudgeSnoozeBtn.addEventListener('click', () => {
+      if (supportNudge) supportNudge.hidden = true;
+      chrome.storage.local.set({ supportSnoozeUntil: Date.now() + SNOOZE_MS });
+    });
+  }
+
+  if (nudgeNeverBtn) {
+    nudgeNeverBtn.addEventListener('click', () => {
+      if (supportNudge) supportNudge.hidden = true;
+      chrome.storage.local.set({ supportNudgeDismissed: true });
+    });
+  }
 
   // ── Master Toggle ─────────────────────────────────────────────────────────
   masterToggle.addEventListener('change', () => {
