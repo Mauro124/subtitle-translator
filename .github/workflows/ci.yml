@@ -1,0 +1,41 @@
+name: CI & CDN Purge
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Syntax check JavaScript & manifest.json
+        run: |
+          for f in background.js content.js popup.js utils/dom.js adapters/*.js tests/*.js; do
+            node --check "$f"
+          done
+          node -e "JSON.parse(require('fs').readFileSync('manifest.json', 'utf8'))"
+
+      - name: Run unit tests
+        run: node --test tests/translator.test.js
+
+      - name: Purge jsDelivr cache when dictionary.json changes
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          if git diff --name-only HEAD~1 HEAD | grep -q '^dictionary\.json$'; then
+            echo "dictionary.json changed — purging jsDelivr CDN cache..."
+            curl -fsS "https://purge.jsdelivr.net/gh/Mauro124/subtitle-translator@main/dictionary.json"
+          else
+            echo "dictionary.json unchanged — skipping CDN purge."
+          fi

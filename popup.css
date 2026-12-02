@@ -671,4 +671,78 @@ input:checked + .toggle-slider-small:before {
   text-decoration: underline;
 }
 
+/* ── Ignored / Known Words ── */
+.ignore-row {
+  display: flex;
+  gap: 6px;
+}
+
+.ignore-input {
+  flex: 1;
+  background: #161b26;
+  border: 1.5px solid #2d3748;
+  color: #e2e8f0;
+  border-radius: 6px;
+  padding: 6px 9px;
+  font-size: 12px;
+  font-family: inherit;
+  outline: none;
+}
+
+.ignore-input:focus {
+  border-color: #1a9be8;
+}
+
+.ignore-add-btn {
+  background: #1e2433;
+  border: 1.5px solid #2d3748;
+  color: #e2e8f0;
+  border-radius: 6px;
+  padding: 6px 11px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.ignore-add-btn:hover {
+  border-color: #1a9be8;
+  color: #ffffff;
+}
+
+.ignore-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  max-height: 76px;
+  overflow-y: auto;
+}
+
+.ignore-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #1e2433;
+  border: 1px solid #2d3748;
+  color: #cbd5e1;
+  border-radius: 12px;
+  padding: 2px 8px;
+  font-size: 11px;
+}
+
+.ignore-chip-remove {
+  background: none;
+  border: none;
+  color: #64748b;
+  cursor: pointer;
+  padding: 0;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.ignore-chip-remove:hover {
+  color: #f87171;
+}
+
+
 

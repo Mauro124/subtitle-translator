@@ -43,6 +43,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const nudgeSnoozeBtn   = document.getElementById('nudge-snooze');
   const nudgeNeverBtn    = document.getElementById('nudge-never');
 
+  const ignoreInput      = document.getElementById('ignore-input');
+  const ignoreAddBtn     = document.getElementById('ignore-add-btn');
+  const ignoreChipsEl    = document.getElementById('ignore-chips');
+  const ignoredCountEl   = document.getElementById('ignored-count');
+
+  let ignoredWordsList = [];
+
   const NUDGE_THRESHOLD = 100;
   const SNOOZE_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -51,7 +58,8 @@ document.addEventListener('DOMContentLoaded', () => {
     ...Object.keys(DEFAULTS),
     'wordsTranslated',
     'supportNudgeDismissed',
-    'supportSnoozeUntil'
+    'supportSnoozeUntil',
+    'ignoredWords'
   ], (stored) => {
     const s = { ...DEFAULTS, ...stored };
 
@@ -83,7 +91,61 @@ document.addEventListener('DOMContentLoaded', () => {
     if (supportNudge && count >= NUDGE_THRESHOLD && !stored.supportNudgeDismissed && !snoozed) {
       supportNudge.hidden = false;
     }
+
+    // Ignored words
+    ignoredWordsList = Array.isArray(stored.ignoredWords) ? stored.ignoredWords : [];
+    renderIgnoredChips();
   });
+
+  function renderIgnoredChips() {
+    if (!ignoreChipsEl) return;
+    ignoreChipsEl.innerHTML = '';
+    if (ignoredCountEl) ignoredCountEl.textContent = String(ignoredWordsList.length);
+    for (const word of ignoredWordsList) {
+      const chip = document.createElement('span');
+      chip.className = 'ignore-chip';
+
+      const text = document.createElement('span');
+      text.textContent = word;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ignore-chip-remove';
+      btn.textContent = '×';
+      btn.title = `Remove "${word}"`;
+      btn.addEventListener('click', () => {
+        ignoredWordsList = ignoredWordsList.filter(w => w !== word);
+        chrome.storage.local.set({ ignoredWords: ignoredWordsList });
+        renderIgnoredChips();
+      });
+
+      chip.appendChild(text);
+      chip.appendChild(btn);
+      ignoreChipsEl.appendChild(chip);
+    }
+  }
+
+  function addIgnoredWord() {
+    if (!ignoreInput) return;
+    const normalized = ignoreInput.value.trim().toLowerCase().replace(/[\u2018\u2019]/g, "'");
+    if (!normalized) return;
+    if (!ignoredWordsList.includes(normalized)) {
+      ignoredWordsList = [...ignoredWordsList, normalized].sort();
+      chrome.storage.local.set({ ignoredWords: ignoredWordsList });
+      renderIgnoredChips();
+    }
+    ignoreInput.value = '';
+  }
+
+  if (ignoreAddBtn) ignoreAddBtn.addEventListener('click', addIgnoredWord);
+  if (ignoreInput) {
+    ignoreInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addIgnoredWord();
+      }
+    });
+  }
 
   if (nudgeSnoozeBtn) {
     nudgeSnoozeBtn.addEventListener('click', () => {

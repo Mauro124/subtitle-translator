@@ -68,6 +68,7 @@ class SubtitleTranslator {
     this.onDevicePending = new Set();
     this.pendingWordsCount = 0;
     this.statsFlushTimeout = null;
+    this.ignoredWords = new Set();
     
     // Appearance defaults
     this.labelColor      = '#00ff00';
@@ -102,7 +103,8 @@ class SubtitleTranslator {
         'labelFontFamily', 
         'connectorColor',
         'showConnectors',
-        'syncedDictionary'
+        'syncedDictionary',
+        'ignoredWords'
       ]);
 
       let data;
@@ -117,6 +119,7 @@ class SubtitleTranslator {
       }
 
       this.processDictionary(data);
+      this.setIgnoredWords(settings.ignoredWords);
 
       this.isEnabled = settings.isEnabled !== false;
       this.showConnectors = settings.showConnectors !== false;
@@ -132,6 +135,11 @@ class SubtitleTranslator {
         if (changes.syncedDictionary) {
           console.log('ST: Synced dictionary updated in storage');
           this.processDictionary(changes.syncedDictionary.newValue);
+          this.clearOverlay();
+        }
+
+        if (changes.ignoredWords) {
+          this.setIgnoredWords(changes.ignoredWords.newValue);
           this.clearOverlay();
         }
 
@@ -222,6 +230,15 @@ class SubtitleTranslator {
     }
 
     this.isDictionaryLoaded = true;
+  }
+
+  setIgnoredWords(list) {
+    this.ignoredWords = new Set();
+    if (!Array.isArray(list)) return;
+    for (const item of list) {
+      const normalized = String(item || '').trim().toLowerCase().replace(/[\u2018\u2019]/g, "'");
+      if (normalized) this.ignoredWords.add(normalized);
+    }
   }
 
   /**
@@ -546,8 +563,12 @@ class SubtitleTranslator {
 
         const entry = DICTIONARY.get(candidate) || DICTIONARY.get(expandContractions(candidate));
         if (entry) {
+          const isIgnored = this.ignoredWords && (
+            this.ignoredWords.has(candidate) ||
+            this.ignoredWords.has(expandContractions(candidate))
+          );
           const lvl = LEVEL_MAP[entry.level] || 6;
-          if (lvl >= this.selectedLevelValue) {
+          if (!isIgnored && lvl >= this.selectedLevelValue) {
             const translation = this.resolveTranslation(entry, isQuestion, posRatio);
             const isStructural = Array.isArray(entry.tags) &&
               (entry.tags.includes('connector') || entry.tags.includes('auxiliary'));
@@ -566,6 +587,8 @@ class SubtitleTranslator {
 
       const token = wordTokens[wi];
       const normalized = token.text.toLowerCase().replace(/[\u2018\u2019]/g, "'");
+      if (this.ignoredWords && this.ignoredWords.has(normalized)) continue;
+
       const entry = this.lookupWord(normalized);
       if (entry) {
         const lvl = LEVEL_MAP[entry.level] || 6;

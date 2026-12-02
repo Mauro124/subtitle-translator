@@ -225,4 +225,26 @@ test('checkAndTranslateText matches contracted and expanded phrases bidirectiona
   assert.deepEqual(injected, ['ir a']);
 });
 
+test('checkAndTranslateText skips ignoredWords for both words and phrases', () => {
+  const SubtitleTranslator = loadTranslatorClass();
+  const instance = Object.create(SubtitleTranslator.prototype);
+  instance.selectedLevelValue = 1;
+  instance.showConnectors = true;
+  instance.processDictionary({
+    'i guess': { translation: 'supongo', level: 'A2' },
+    stranger: { translation: 'extraño', level: 'B1' },
+    danger: { translation: 'peligro', level: 'A2' },
+  });
+  instance.setIgnoredWords(['I guess', 'STRANGER']);
+
+  const injected = [];
+  instance.injectTranslation = (_node, start, end, translation) => {
+    injected.push(translation);
+  };
+
+  instance.checkAndTranslateText({ textContent: 'I guess stranger danger' }, false);
+  assert.deepEqual(injected, ['peligro']);
+});
+
+
 
