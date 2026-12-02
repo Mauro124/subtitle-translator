@@ -55,7 +55,7 @@ class BaseAdapter {
   isCleared(container) {
     // Filter out our own overlay from the check
     const hasOriginalContent = Array.from(container.childNodes).some(n => {
-      if (n.id === 'nwt-overlay') return false;
+      if (n.id === 'nwt-overlay' || n.id === 'nwt-overlay-host') return false;
       if (n.nodeType === Node.TEXT_NODE) return n.textContent.trim().length > 0;
       return n.innerText && n.innerText.trim().length > 0;
     });

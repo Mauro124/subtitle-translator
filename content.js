@@ -343,27 +343,69 @@ class SubtitleTranslator {
   }
 
   /**
-   * Create and attach the translation overlay.
+   * Create and attach the translation overlay inside an isolated Shadow DOM.
    */
   setupOverlay(video) {
-    if (document.getElementById('nwt-overlay')) {
-      const existing = document.getElementById('nwt-overlay');
-      const targetContainer = this.activeAdapter.getVideoContainer() || video.parentElement;
-      if (existing.parentElement !== targetContainer) {
-        targetContainer.appendChild(existing);
+    const targetContainer = this.activeAdapter.getVideoContainer() || video.parentElement;
+    if (!targetContainer) return;
+
+    const existingHost = document.getElementById('nwt-overlay-host');
+    if (existingHost) {
+      if (existingHost.parentElement !== targetContainer) {
+        targetContainer.style.position = targetContainer.style.position || 'relative';
+        targetContainer.appendChild(existingHost);
+      }
+      if (!this.overlay && existingHost.shadowRoot) {
+        this.overlay = existingHost.shadowRoot.getElementById('nwt-overlay');
       }
       return;
     }
 
+    const host = document.createElement('div');
+    host.id = 'nwt-overlay-host';
+    host.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:10000;overflow:hidden;';
+
+    const shadow = host.attachShadow({ mode: 'open' });
+    const style = document.createElement('style');
+    style.textContent = `
+      #nwt-overlay {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        overflow: hidden;
+      }
+      .nwt-translation {
+        position: absolute;
+        background-color: rgba(0, 0, 0, 0.9);
+        color: var(--nwt-color, #00ff00);
+        font-size: var(--nwt-font-size, 13px);
+        font-family: var(--nwt-font-family, 'Netflix Sans', Arial, sans-serif);
+        padding: 1px 4px;
+        border-radius: 3px;
+        font-weight: bold;
+        line-height: 1.25;
+        white-space: nowrap;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+        pointer-events: none;
+        z-index: 10001;
+      }
+      .nwt-translation.nwt-connector {
+        color: var(--nwt-connector-color, #90b8d0);
+        font-weight: normal;
+        font-size: calc(var(--nwt-font-size, 13px) - 2px);
+        background-color: rgba(0, 0, 0, 0.7);
+      }
+    `;
+
     this.overlay = document.createElement('div');
     this.overlay.id = 'nwt-overlay';
+    shadow.appendChild(style);
+    shadow.appendChild(this.overlay);
 
-    const container = this.activeAdapter.getVideoContainer() || video.parentElement;
-    if (container) {
-      container.style.position = container.style.position || 'relative';
-      container.appendChild(this.overlay);
-      this.applyAppearanceVars();
-    }
+    targetContainer.style.position = targetContainer.style.position || 'relative';
+    targetContainer.appendChild(host);
+    this.applyAppearanceVars();
   }
 
   applyAppearanceVars() {
@@ -383,9 +425,18 @@ class SubtitleTranslator {
       let shouldClear = false;
 
       mutations.forEach((mutation) => {
-        // Guard: ignore mutations originating from our own overlay
-        if (mutation.target.id === 'nwt-overlay' || (mutation.target.closest && mutation.target.closest('#nwt-overlay'))) return;
-        if (mutation.type === 'childList' && Array.from(mutation.addedNodes).some(n => n.id === 'nwt-overlay' || (n.classList && n.classList.contains('nwt-translation')))) return;
+        // Guard: ignore mutations originating from our own overlay or Shadow DOM host
+        if (
+          mutation.target.id === 'nwt-overlay-host' ||
+          mutation.target.id === 'nwt-overlay' ||
+          (mutation.target.closest && mutation.target.closest('#nwt-overlay-host, #nwt-overlay'))
+        ) return;
+        if (
+          mutation.type === 'childList' &&
+          Array.from(mutation.addedNodes).some(
+            n => n.id === 'nwt-overlay-host' || n.id === 'nwt-overlay' || (n.classList && n.classList.contains('nwt-translation'))
+          )
+        ) return;
 
         const nodes = this.activeAdapter.getNodesToProcess(mutation);
         nodes.forEach(n => nodesToProcess.add(n));

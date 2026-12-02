@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.8.0] - 2026-12-02
 
 ### Added
+- **Shadow DOM Isolation**: Translation overlay is now isolated inside an open Shadow DOM (`#nwt-overlay-host`), preventing CSS conflicts with host platforms (Netflix, YouTube, Disney+, Prime Video, Apple TV+).
 - **Multi-Platform Adapters**: Added `PrimeAdapter` (Amazon Prime Video) and `AppleAdapter` (Apple TV+).
 - **Collision-Free Label Positioning**: Added 2D bounding-box collision detection with horizontal nudging, edge clamping, and vertical staggering for adjacent subtitle labels.
 - **Morphological & Irregular Lookup**: Added regular suffix fallbacks (`-s`, `-es`, `-ies`, `-ed`, `-ing`, `-ly`) and `IRREGULAR_FORMS` map (`went → go`, `caught → catch`, etc.).
