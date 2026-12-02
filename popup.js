@@ -64,20 +64,30 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const CAFECITO_URL = 'https://cafecito.app/subtitle-translator';
   const BMC_URL = 'https://www.buymeacoffee.com/maurobeltrl';
-  const REVIEW_URL = `https://chromewebstore.google.com/detail/${chrome.runtime.id}/reviews`;
+  // Set your published Chrome Web Store ID here once published (or leave empty to auto-detect Store installs)
+  const CHROME_STORE_ID = '';
+  const manifest = chrome.runtime.getManifest ? chrome.runtime.getManifest() : {};
+  const isStoreInstall = Boolean(CHROME_STORE_ID || manifest.update_url);
+  const storeId = CHROME_STORE_ID || chrome.runtime.id;
+  const REVIEW_URL = `https://chromewebstore.google.com/detail/${storeId}/reviews`;
 
   const lang = (navigator.language || 'en').toLowerCase();
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
   const isSpanishOrAR = lang.startsWith('es') || tz.includes('Argentina') || tz.includes('Buenos_Aires');
 
   function applyRegionalSupportUI(wordCount, reviewClicked) {
+    const showReview = isStoreInstall && !reviewClicked;
     if (nudgeReviewBtn) {
       nudgeReviewBtn.href = REVIEW_URL;
-      nudgeReviewBtn.style.display = reviewClicked ? 'none' : 'inline';
+      nudgeReviewBtn.style.display = showReview ? 'inline' : 'none';
       nudgeReviewBtn.textContent = isSpanishOrAR ? '⭐ Dejar reseña 5★' : '⭐ Leave a 5★ review';
     }
     if (footerReviewLink) {
       footerReviewLink.href = REVIEW_URL;
+      footerReviewLink.style.display = isStoreInstall ? 'inline' : 'none';
+      if (footerReviewLink.nextElementSibling && footerReviewLink.nextElementSibling.classList.contains('footer-dot')) {
+        footerReviewLink.nextElementSibling.style.display = isStoreInstall ? 'inline' : 'none';
+      }
       footerReviewLink.textContent = isSpanishOrAR ? '⭐ Reseña 5★' : '⭐ Rate 5★';
     }
 
