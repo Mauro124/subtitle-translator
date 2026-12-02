@@ -486,9 +486,8 @@ input:checked + .toggle-slider-small:before {
 
 /* ── Footer ── */
 .footer {
-  padding: 12px 16px;
-  display: flex;
-  justify-content: flex-end;
+  padding: 0;
+  width: 100%;
 }
 
 .reset-btn {
@@ -497,7 +496,7 @@ input:checked + .toggle-slider-small:before {
   color: #64748b;
   font-size: 11px;
   font-family: inherit;
-  padding: 5px 12px;
+  padding: 4px 9px;
   border-radius: 6px;
   cursor: pointer;
   transition: all 0.15s;
@@ -538,10 +537,12 @@ input:checked + .toggle-slider-small:before {
 }
 
 .support-footer {
+  width: 100%;
+  box-sizing: border-box;
   padding: 12px 16px 16px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   align-items: center;
 }
 
@@ -707,9 +708,11 @@ input:checked + .toggle-slider-small:before {
 
 .footer-primary-cta {
   width: 100%;
+  box-sizing: border-box;
+  display: block;
   text-align: center;
   text-decoration: none;
-  padding: 8px 12px;
+  padding: 9px 12px;
   border-radius: 8px;
   font-size: 12.5px;
   font-weight: 700;
@@ -732,7 +735,8 @@ input:checked + .toggle-slider-small:before {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 7px;
 }
 
 .footer-text-link {
@@ -743,6 +747,17 @@ input:checked + .toggle-slider-small:before {
 }
 
 .footer-text-link:hover {
+  text-decoration: underline;
+}
+
+.footer-alt-link {
+  font-size: 11px;
+  color: #94a3b8;
+  text-decoration: none;
+}
+
+.footer-alt-link:hover {
+  color: #e2e8f0;
   text-decoration: underline;
 }
 

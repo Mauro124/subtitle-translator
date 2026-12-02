@@ -48,6 +48,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const nudgeAltCta      = document.getElementById('nudge-alt-cta');
   const nudgeReviewBtn   = document.getElementById('nudge-review-btn');
   const footerPrimaryCta = document.getElementById('footer-primary-cta');
+  const footerAltCta     = document.getElementById('footer-alt-cta');
   const footerReviewLink = document.getElementById('footer-review-link');
 
   const ignoreInput      = document.getElementById('ignore-input');
@@ -101,6 +102,10 @@ document.addEventListener('DOMContentLoaded', () => {
         footerPrimaryCta.textContent = '☕ Invitame un Cafecito';
         footerPrimaryCta.classList.add('cafecito');
       }
+      if (footerAltCta) {
+        footerAltCta.href = BMC_URL;
+        footerAltCta.textContent = '💛 Buy Me a Coffee';
+      }
     } else {
       if (nudgePrimaryCta) {
         nudgePrimaryCta.href = BMC_URL;
@@ -115,6 +120,10 @@ document.addEventListener('DOMContentLoaded', () => {
         footerPrimaryCta.href = BMC_URL;
         footerPrimaryCta.textContent = '💛 Buy Me a Coffee';
         footerPrimaryCta.classList.remove('cafecito');
+      }
+      if (footerAltCta) {
+        footerAltCta.href = CAFECITO_URL;
+        footerAltCta.textContent = '☕ Cafecito (ARS)';
       }
     }
   }
