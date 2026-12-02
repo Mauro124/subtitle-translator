@@ -2,7 +2,7 @@
  * Subtitle Translator Background Service Worker
  */
 
-const GIST_ID = '23ca958cbc1b30b4e57c1f27009c49ca';
+const DICTIONARY_RAW_URL = 'https://gist.githubusercontent.com/Mauro124/23ca958cbc1b30b4e57c1f27009c49ca/raw/subtitle_translator_dataset.json';
 const SYNC_ALARM_NAME = 'sync-dictionary-alarm';
 
 // Initialize default settings and sync
@@ -58,33 +58,41 @@ chrome.alarms.onAlarm.addListener((alarm) => {
 });
 
 /**
- * Synchronize dictionary from GitHub Gist
+ * Synchronize dictionary directly from GitHub Gist raw URL with ETag caching.
  */
 async function syncDictionary() {
   try {
     console.log('ST: Syncing dictionary from Gist...');
-    
-    // 1. Get Gist metadata to find raw URL
-    const gistResponse = await fetch(`https://api.github.com/gists/${GIST_ID}`);
-    if (!gistResponse.ok) throw new Error(`Gist API failed: ${gistResponse.status}`);
-    
-    const gistData = await gistResponse.json();
-    const dictionaryFile = Object.values(gistData.files).find(f => f.filename.endsWith('.json'));
-    
-    if (!dictionaryFile) throw new Error('No JSON file found in Gist');
-    
-    // 2. Fetch raw content
-    const rawResponse = await fetch(dictionaryFile.raw_url);
+    const { dictionaryEtag } = await chrome.storage.local.get(['dictionaryEtag']);
+
+    const headers = {};
+    if (dictionaryEtag) {
+      headers['If-None-Match'] = dictionaryEtag;
+    }
+
+    const rawResponse = await fetch(DICTIONARY_RAW_URL, { headers });
+
+    if (rawResponse.status === 304) {
+      await chrome.storage.local.set({ lastSyncTimestamp: Date.now() });
+      console.log('ST: Dictionary already up to date (304 Not Modified)');
+      return;
+    }
+
     if (!rawResponse.ok) throw new Error(`Raw fetch failed: ${rawResponse.status}`);
-    
+
     const dictionaryJson = await rawResponse.json();
-    
-    // 3. Save to local storage
+    if (!dictionaryJson || typeof dictionaryJson !== 'object' || Array.isArray(dictionaryJson)) {
+      throw new Error('Invalid dictionary payload');
+    }
+
+    const newEtag = rawResponse.headers.get('etag') || null;
+
     await chrome.storage.local.set({
       syncedDictionary: dictionaryJson,
+      dictionaryEtag: newEtag,
       lastSyncTimestamp: Date.now()
     });
-    
+
     console.log('ST: Dictionary synced successfully', {
       wordCount: Object.keys(dictionaryJson).length,
       timestamp: new Date().toISOString()

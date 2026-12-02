@@ -161,3 +161,43 @@ test('resolveLabelPosition prevents horizontal overlap and clamps to edges', () 
   const r4 = instance.resolveLabelPosition(2, 400, 80, 20, 1280, false, []);
   assert.equal(r4.centerX, 44);
 });
+
+test('lookupWord resolves irregular verbs and plurals via IRREGULAR_FORMS', () => {
+  const SubtitleTranslator = loadTranslatorClass();
+  const instance = Object.create(SubtitleTranslator.prototype);
+  instance.processDictionary({
+    go: { translation: 'ir', level: 'A1' },
+    catch: { translation: 'atrapar', level: 'A2' },
+    child: { translation: 'niño', level: 'A1' },
+  });
+
+  assert.equal(instance.lookupWord('went')?.translation, 'ir');
+  assert.equal(instance.lookupWord('caught')?.translation, 'atrapar');
+  assert.equal(instance.lookupWord('children')?.translation, 'niño');
+});
+
+test('checkAndTranslateText uses on-device translator fallback when available', async () => {
+  const SubtitleTranslator = loadTranslatorClass();
+  const instance = Object.create(SubtitleTranslator.prototype);
+  instance.selectedLevelValue = 1;
+  instance.showConnectors = true;
+  instance.onDeviceCache = new Map();
+  instance.onDevicePending = new Set();
+  instance.onDeviceTranslator = {
+    translate: async (w) => (w === 'serendipity' ? 'serendipia' : w)
+  };
+  instance.processDictionary({});
+
+  const injected = [];
+  instance.injectTranslation = (_node, start, end, translation) => {
+    injected.push({ start, end, translation });
+  };
+
+  const node = { textContent: 'Pure serendipity', isConnected: true };
+  instance.checkAndTranslateText(node, false);
+  await new Promise((r) => setTimeout(r, 10));
+
+  assert.deepEqual(injected.map(i => i.translation), ['serendipia']);
+  assert.equal(instance.onDeviceCache.get('serendipity'), 'serendipia');
+});
+

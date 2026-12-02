@@ -17,7 +17,6 @@
     "*://*.primevideo.com/*",
     "*://*.disneyplus.com/*",
     "*://*.apple.com/*",
-    "https://api.github.com/*",
     "https://gist.githubusercontent.com/*"
   ],
   "icons": {

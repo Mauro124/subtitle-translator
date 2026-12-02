@@ -6,6 +6,26 @@ console.log('ST: Content script loaded');
 let DICTIONARY = new Map();
 const LEVEL_MAP = { 'A1': 1, 'A2': 2, 'B1': 3, 'B2': 4, 'C1': 5, 'C2': 6 };
 
+const IRREGULAR_FORMS = {
+  went: 'go', gone: 'go', took: 'take', taken: 'take', saw: 'see', seen: 'see',
+  came: 'come', knew: 'know', known: 'know', thought: 'think', told: 'tell',
+  found: 'find', gave: 'give', given: 'give', felt: 'feel', left: 'leave',
+  kept: 'keep', brought: 'bring', bought: 'buy', caught: 'catch', taught: 'teach',
+  fought: 'fight', meant: 'mean', met: 'meet', paid: 'pay', said: 'say',
+  sent: 'send', spent: 'spend', lost: 'lose', won: 'win', broke: 'break',
+  broken: 'break', spoke: 'speak', spoken: 'speak', chose: 'choose', chosen: 'choose',
+  wrote: 'write', written: 'write', drove: 'drive', driven: 'drive', fell: 'fall',
+  fallen: 'fall', ran: 'run', sat: 'sit', stood: 'stand', understood: 'understand',
+  heard: 'hear', held: 'hold', built: 'build', led: 'lead', slept: 'sleep',
+  wore: 'wear', worn: 'wear', tore: 'tear', torn: 'tear', stole: 'steal',
+  stolen: 'steal', threw: 'throw', thrown: 'throw', grew: 'grow', grown: 'grow',
+  flew: 'fly', flown: 'fly', drew: 'draw', drawn: 'draw', forgot: 'forget',
+  forgotten: 'forget', forgave: 'forgive', forgiven: 'forgive', hid: 'hide',
+  hidden: 'hide', bit: 'bite', bitten: 'bite', blew: 'blow', blown: 'blow',
+  children: 'child', men: 'man', women: 'woman', people: 'person', teeth: 'tooth',
+  feet: 'foot', mice: 'mouse', better: 'good', best: 'good', worse: 'bad', worst: 'bad'
+};
+
 class SubtitleTranslator {
   constructor() {
     this.overlay = null;
@@ -18,6 +38,9 @@ class SubtitleTranslator {
     this.checkReadyInterval = null;
     this.sentinelInterval = null;
     this.placedLabels = [];
+    this.onDeviceTranslator = null;
+    this.onDeviceCache = new Map();
+    this.onDevicePending = new Set();
     
     // Appearance defaults
     this.labelColor      = '#00ff00';
@@ -117,9 +140,36 @@ class SubtitleTranslator {
       }
       
       this.setupObservers();
+      this.initOnDeviceTranslator();
 
     } catch (e) {
       console.error("ST: Failed to initialize", e);
+    }
+  }
+
+  /**
+   * Initialize Chrome Built-in Translator API (on-device, zero-cost fallback) if supported.
+   */
+  async initOnDeviceTranslator() {
+    try {
+      if (!('Translator' in globalThis) || typeof globalThis.Translator.create !== 'function') {
+        return;
+      }
+      if (typeof globalThis.Translator.availability === 'function') {
+        const status = await globalThis.Translator.availability({
+          sourceLanguage: 'en',
+          targetLanguage: 'es'
+        });
+        if (status === 'unavailable') return;
+      }
+      this.onDeviceTranslator = await globalThis.Translator.create({
+        sourceLanguage: 'en',
+        targetLanguage: 'es'
+      });
+      console.log('ST: Chrome Built-in Translator ready (on-device fallback)');
+    } catch (e) {
+      // Gracefully ignore when browser does not support on-device translation
+      this.onDeviceTranslator = null;
     }
   }
 
@@ -344,6 +394,13 @@ class SubtitleTranslator {
   lookupWord(word) {
     const exact = DICTIONARY.get(word);
     if (exact) return exact;
+
+    const irregularBase = IRREGULAR_FORMS[word];
+    if (irregularBase) {
+      const baseEntry = DICTIONARY.get(irregularBase);
+      if (baseEntry) return baseEntry;
+    }
+
     if (word.length <= 3) return undefined;
 
     const candidates = [];
@@ -384,6 +441,25 @@ class SubtitleTranslator {
       if (hit) return hit;
     }
     return undefined;
+  }
+
+  async translateOnDevice(word, textNode, startOffset, endOffset, snapshotText) {
+    if (!this.onDeviceTranslator || this.onDevicePending.has(word)) return;
+    this.onDevicePending.add(word);
+    try {
+      const result = await this.onDeviceTranslator.translate(word);
+      const translated = (result || '').trim().toLowerCase();
+      if (translated && translated !== word) {
+        this.onDeviceCache.set(word, translated);
+        if (textNode.isConnected && textNode.textContent === snapshotText) {
+          this.injectTranslation(textNode, startOffset, endOffset, translated, false);
+        }
+      }
+    } catch (e) {
+      // Ignore transient on-device errors
+    } finally {
+      this.onDevicePending.delete(word);
+    }
   }
 
   checkAndTranslateText(textNode, nodeIsQuestion = false) {
@@ -452,6 +528,13 @@ class SubtitleTranslator {
           if (!isStructural || this.showConnectors) {
             this.injectTranslation(textNode, token.start, token.end, translation, isStructural);
           }
+        }
+      } else if (this.onDeviceTranslator && normalized.length >= 4) {
+        const cached = this.onDeviceCache.get(normalized);
+        if (cached) {
+          this.injectTranslation(textNode, token.start, token.end, cached, false);
+        } else {
+          this.translateOnDevice(normalized, textNode, token.start, token.end, originalText);
         }
       }
     }
