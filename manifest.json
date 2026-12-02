@@ -17,6 +17,7 @@
     "*://*.primevideo.com/*",
     "*://*.disneyplus.com/*",
     "*://*.apple.com/*",
+    "https://cdn.jsdelivr.net/*",
     "https://gist.githubusercontent.com/*"
   ],
   "icons": {

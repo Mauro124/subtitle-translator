@@ -319,6 +319,13 @@
       "idiom"
     ]
   },
+  "a blessing in disguise": {
+    "translation": "no hay mal que por bien no venga",
+    "level": "C2",
+    "tags": [
+      "idiom"
+    ]
+  },
   "abandon": {
     "translation": "abandonar",
     "level": "A2"
@@ -482,6 +489,13 @@
   "acquisition": {
     "translation": "adquisición",
     "level": "B2"
+  },
+  "acquitted": {
+    "translation": "absuelto",
+    "level": "C1",
+    "tags": [
+      "legal"
+    ]
   },
   "act": {
     "translation": "actuar",
@@ -994,6 +1008,10 @@
       "connector"
     ]
   },
+  "always": {
+    "translation": "siempre",
+    "level": "A1"
+  },
   "am": {
     "translation": "soy / estoy",
     "level": "A1",
@@ -1027,6 +1045,10 @@
   "ambitious": {
     "translation": "ambicioso",
     "level": "B1"
+  },
+  "ambivalent": {
+    "translation": "ambivalente",
+    "level": "B2"
   },
   "ambush": {
     "translation": "emboscada",
@@ -1728,6 +1750,13 @@
   "bargain": {
     "translation": "negociar / trato",
     "level": "B2"
+  },
+  "barking up the wrong tree": {
+    "translation": "ir por el camino equivocado",
+    "level": "C2",
+    "tags": [
+      "idiom"
+    ]
   },
   "barren": {
     "translation": "estéril",
@@ -2512,6 +2541,13 @@
     "tags": [
       "phrasal_verb",
       "informal"
+    ]
+  },
+  "burn the midnight oil": {
+    "translation": "quedarse trabajando hasta tarde",
+    "level": "C2",
+    "tags": [
+      "idiom"
     ]
   },
   "burned bridges": {
@@ -3707,6 +3743,10 @@
     "translation": "valentía",
     "level": "B1"
   },
+  "courageous": {
+    "translation": "valiente",
+    "level": "B2"
+  },
   "cover for": {
     "translation": "cubrir a alguien / dar coartada",
     "level": "B2",
@@ -3891,6 +3931,13 @@
       "informal"
     ]
   },
+  "cry over spilled milk": {
+    "translation": "lamentarse por lo pasado",
+    "level": "C2",
+    "tags": [
+      "idiom"
+    ]
+  },
   "culprit": {
     "translation": "culpable",
     "level": "B2"
@@ -3914,6 +3961,13 @@
   "curiosity": {
     "translation": "curiosidad",
     "level": "A2"
+  },
+  "curiosity killed the cat": {
+    "translation": "la curiosidad mató al gato",
+    "level": "C2",
+    "tags": [
+      "idiom"
+    ]
   },
   "curse": {
     "translation": "maldición",
@@ -4350,6 +4404,10 @@
   "devastate": {
     "translation": "devastar",
     "level": "B2"
+  },
+  "devastated": {
+    "translation": "devastado",
+    "level": "C1"
   },
   "devastating": {
     "translation": "devastador",
@@ -5279,6 +5337,13 @@
     "translation": "cifrar / encriptar",
     "level": "B2"
   },
+  "encrypted": {
+    "translation": "encriptado",
+    "level": "C1",
+    "tags": [
+      "tech"
+    ]
+  },
   "end game": {
     "translation": "objetivo final / estrategia final",
     "level": "B2"
@@ -5333,6 +5398,10 @@
   "enmity": {
     "translation": "enemistad",
     "level": "C1"
+  },
+  "ennui": {
+    "translation": "tedio / hastío",
+    "level": "C2"
   },
   "enormous": {
     "translation": "enorme",
@@ -5471,6 +5540,14 @@
   },
   "everyone": {
     "translation": "todos / todo el mundo",
+    "level": "A1"
+  },
+  "everything": {
+    "translation": "todo",
+    "level": "A1"
+  },
+  "everywhere": {
+    "translation": "en todas partes",
     "level": "A1"
   },
   "evidence": {
@@ -5902,6 +5979,10 @@
     "translation": "familiarizado con",
     "level": "B1"
   },
+  "family": {
+    "translation": "familia",
+    "level": "A1"
+  },
   "family drama": {
     "translation": "drama familiar",
     "level": "B1"
@@ -6201,6 +6282,10 @@
   "fix it": {
     "translation": "arreglarlo",
     "level": "A2"
+  },
+  "flabbergasted": {
+    "translation": "atónito / boquiabierto",
+    "level": "C1"
   },
   "flaky": {
     "translation": "poco confiable / volátil",
@@ -7762,6 +7847,10 @@
       "informal"
     ]
   },
+  "hello": {
+    "translation": "hola",
+    "level": "A1"
+  },
   "help": {
     "translation": "ayudar",
     "level": "A1"
@@ -7851,6 +7940,13 @@
       "idiom"
     ]
   },
+  "hit the nail on the head": {
+    "translation": "dar en el clavo",
+    "level": "C2",
+    "tags": [
+      "idiom"
+    ]
+  },
   "hit the road": {
     "translation": "ponerse en marcha / irse",
     "level": "B1",
@@ -7910,6 +8006,10 @@
     "translation": "holograma",
     "level": "B2"
   },
+  "home": {
+    "translation": "hogar / casa",
+    "level": "A1"
+  },
   "homicide": {
     "translation": "homicidio",
     "level": "B2"
@@ -7925,6 +8025,10 @@
   "honest mistake": {
     "translation": "error involuntario / error honesto",
     "level": "B1"
+  },
+  "honestly": {
+    "translation": "honestamente / la verdad",
+    "level": "A2"
   },
   "honestly though": {
     "translation": "siendo honesto / en serio",
@@ -8594,6 +8698,10 @@
     "translation": "ingenuo",
     "level": "C2"
   },
+  "inherently": {
+    "translation": "inherentemente",
+    "level": "C1"
+  },
   "inimical": {
     "translation": "inimical",
     "level": "B2"
@@ -8985,6 +9093,13 @@
   "judgment": {
     "translation": "juicio",
     "level": "B1"
+  },
+  "jump on the bandwagon": {
+    "translation": "subirse al carro / seguir la moda",
+    "level": "C2",
+    "tags": [
+      "idiom"
+    ]
   },
   "jump the gun": {
     "translation": "adelantarse / actuar antes de tiempo",
@@ -9578,6 +9693,13 @@
     "tags": [
       "slang",
       "informal"
+    ]
+  },
+  "leverage": {
+    "translation": "ventaja / apalancamiento",
+    "level": "C1",
+    "tags": [
+      "business"
     ]
   },
   "liability": {
@@ -10313,6 +10435,10 @@
     "translation": "melancolía",
     "level": "B2"
   },
+  "mellifluous": {
+    "translation": "melifluo / dulce",
+    "level": "C2"
+  },
   "memory": {
     "translation": "memoria",
     "level": "A2"
@@ -10910,6 +11036,10 @@
       "idiom"
     ]
   },
+  "no": {
+    "translation": "no",
+    "level": "A1"
+  },
   "no big deal": {
     "translation": "no es gran cosa",
     "level": "A2",
@@ -10945,6 +11075,10 @@
     "tags": [
       "informal"
     ]
+  },
+  "no one": {
+    "translation": "nadie",
+    "level": "A1"
   },
   "no strings attached": {
     "translation": "sin compromisos / sin condiciones",
@@ -11006,6 +11140,10 @@
   },
   "nostalgia": {
     "translation": "nostalgia",
+    "level": "B2"
+  },
+  "nostalgic": {
+    "translation": "nostálgico",
     "level": "B2"
   },
   "not a chance": {
@@ -11133,6 +11271,14 @@
       "informal"
     ]
   },
+  "nowhere": {
+    "translation": "en ninguna parte",
+    "level": "A1"
+  },
+  "nuance": {
+    "translation": "matiz",
+    "level": "C1"
+  },
   "nuclear": {
     "translation": "nuclear",
     "level": "B2"
@@ -11199,6 +11345,10 @@
   "obsession": {
     "translation": "obsesión",
     "level": "B2"
+  },
+  "obsolete": {
+    "translation": "obsoleto",
+    "level": "C1"
   },
   "obstacle": {
     "translation": "obstáculo",
@@ -11767,6 +11917,13 @@
     "translation": "paradigma",
     "level": "C2"
   },
+  "paradox": {
+    "translation": "paradoja",
+    "level": "C1",
+    "tags": [
+      "sci-fi"
+    ]
+  },
   "parallel universe": {
     "translation": "universo paralelo",
     "level": "B2"
@@ -12057,6 +12214,13 @@
     "translation": "sucinto",
     "level": "B1"
   },
+  "plaintiff": {
+    "translation": "demandante",
+    "level": "C1",
+    "tags": [
+      "legal"
+    ]
+  },
   "plan": {
     "translation": "planificar",
     "level": "A2"
@@ -12111,6 +12275,10 @@
     "tags": [
       "idiom"
     ]
+  },
+  "please": {
+    "translation": "por favor",
+    "level": "A1"
   },
   "pledge": {
     "translation": "prometer",
@@ -12323,6 +12491,10 @@
     "translation": "prisionero",
     "level": "B1"
   },
+  "probably": {
+    "translation": "probablemente",
+    "level": "A2"
+  },
   "probity": {
     "translation": "probidad",
     "level": "C2"
@@ -12346,6 +12518,13 @@
   "profound": {
     "translation": "profundo",
     "level": "B2"
+  },
+  "prognosis": {
+    "translation": "pronóstico",
+    "level": "C1",
+    "tags": [
+      "medical"
+    ]
   },
   "prohibit": {
     "translation": "prohibir",
@@ -12902,6 +13081,10 @@
     "translation": "redención",
     "level": "B2"
   },
+  "redundant": {
+    "translation": "redundante / innecesario",
+    "level": "C1"
+  },
   "reform": {
     "translation": "reforma",
     "level": "B2"
@@ -12985,6 +13168,10 @@
     "translation": "alivio",
     "level": "B1"
   },
+  "relieved": {
+    "translation": "aliviado",
+    "level": "B2"
+  },
   "reluctant": {
     "translation": "reticente",
     "level": "B2"
@@ -13015,6 +13202,13 @@
   "remiss": {
     "translation": "remiso",
     "level": "C2"
+  },
+  "remission": {
+    "translation": "remisión",
+    "level": "C1",
+    "tags": [
+      "medical"
+    ]
   },
   "remorse": {
     "translation": "remordimiento",
@@ -13435,6 +13629,10 @@
     "translation": "trama",
     "level": "B2"
   },
+  "school": {
+    "translation": "escuela / colegio",
+    "level": "A1"
+  },
   "screw up": {
     "translation": "arruinar / meter la pata",
     "level": "A2",
@@ -13551,6 +13749,13 @@
   "sentence": {
     "translation": "sentencia",
     "level": "B2"
+  },
+  "sentient": {
+    "translation": "consciente / con capacidad de sentir",
+    "level": "C1",
+    "tags": [
+      "sci-fi"
+    ]
   },
   "serendipity": {
     "translation": "serendipia",
@@ -14045,6 +14250,10 @@
     "translation": "resolver",
     "level": "A2"
   },
+  "someone": {
+    "translation": "alguien",
+    "level": "A1"
+  },
   "someone has to do it": {
     "translation": "alguien tiene que hacerlo",
     "level": "B1"
@@ -14071,6 +14280,10 @@
   "sorrow": {
     "translation": "pesar",
     "level": "B2"
+  },
+  "sorry": {
+    "translation": "lo siento / perdón",
+    "level": "A1"
   },
   "sort of": {
     "translation": "más o menos / como que",
@@ -14151,6 +14364,13 @@
     "translation": "esfera",
     "level": "B2"
   },
+  "spill the beans": {
+    "translation": "soltar la sopa / contar el secreto",
+    "level": "C2",
+    "tags": [
+      "idiom"
+    ]
+  },
   "spill the tea": {
     "translation": "contar los chismes / revelar info",
     "level": "B1",
@@ -14226,6 +14446,13 @@
     "translation": "serio",
     "level": "B2"
   },
+  "stakeholder": {
+    "translation": "parte interesada",
+    "level": "C1",
+    "tags": [
+      "business"
+    ]
+  },
   "stall": {
     "translation": "ganar tiempo / atascarse",
     "level": "B2",
@@ -14291,6 +14518,10 @@
   "stare": {
     "translation": "mirar fijamente",
     "level": "A2"
+  },
+  "start": {
+    "translation": "empezar / comenzar",
+    "level": "A1"
   },
   "start fresh": {
     "translation": "empezar de cero / comenzar de nuevo",
@@ -14445,6 +14676,10 @@
     "translation": "estólido",
     "level": "A2"
   },
+  "stop": {
+    "translation": "parar / detenerse",
+    "level": "A1"
+  },
   "stop at nothing": {
     "translation": "no detenerse ante nada",
     "level": "B2",
@@ -14567,6 +14802,13 @@
     "translation": "presentar",
     "level": "B1"
   },
+  "subpoena": {
+    "translation": "citación judicial",
+    "level": "C1",
+    "tags": [
+      "legal"
+    ]
+  },
   "subtle": {
     "translation": "sutil",
     "level": "B2"
@@ -14645,6 +14887,13 @@
     "tags": [
       "slang",
       "informal"
+    ]
+  },
+  "suspect": {
+    "translation": "sospechoso",
+    "level": "B1",
+    "tags": [
+      "mystery"
     ]
   },
   "suspense": {
@@ -14953,6 +15202,10 @@
     "translation": "testimonio",
     "level": "B2"
   },
+  "thanks": {
+    "translation": "gracias",
+    "level": "A1"
+  },
   "that said": {
     "translation": "dicho esto / con eso en mente",
     "level": "B2",
@@ -14996,6 +15249,13 @@
     "tags": [
       "idiom",
       "informal"
+    ]
+  },
+  "the last straw": {
+    "translation": "la gota que colmó el vaso",
+    "level": "C2",
+    "tags": [
+      "idiom"
     ]
   },
   "the nerve": {
@@ -15741,6 +16001,13 @@
   "under the circumstances": {
     "translation": "dadas las circunstancias",
     "level": "B2",
+    "tags": [
+      "idiom"
+    ]
+  },
+  "under the weather": {
+    "translation": "un poco enfermo / pachucho",
+    "level": "C2",
     "tags": [
       "idiom"
     ]
@@ -16618,6 +16885,10 @@
       "informal"
     ]
   },
+  "work": {
+    "translation": "trabajo",
+    "level": "A1"
+  },
   "work against": {
     "translation": "trabajar en contra",
     "level": "B2",
@@ -16753,6 +17024,14 @@
     "tags": [
       "informal"
     ]
+  },
+  "yearning": {
+    "translation": "anhelo / ansia",
+    "level": "B2"
+  },
+  "yes": {
+    "translation": "sí",
+    "level": "A1"
   },
   "yet": {
     "translation": "todavía / sin embargo",
