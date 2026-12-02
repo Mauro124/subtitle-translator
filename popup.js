@@ -42,6 +42,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const nudgeWordsEl     = document.getElementById('nudge-words');
   const nudgeSnoozeBtn   = document.getElementById('nudge-snooze');
   const nudgeNeverBtn    = document.getElementById('nudge-never');
+  const nudgeTitleEl     = document.getElementById('nudge-title');
+  const nudgeDescEl      = document.getElementById('nudge-desc');
+  const nudgePrimaryCta  = document.getElementById('nudge-primary-cta');
+  const nudgeAltCta      = document.getElementById('nudge-alt-cta');
+  const nudgeReviewBtn   = document.getElementById('nudge-review-btn');
+  const footerPrimaryCta = document.getElementById('footer-primary-cta');
+  const footerReviewLink = document.getElementById('footer-review-link');
 
   const ignoreInput      = document.getElementById('ignore-input');
   const ignoreAddBtn     = document.getElementById('ignore-add-btn');
@@ -51,17 +58,84 @@ document.addEventListener('DOMContentLoaded', () => {
   let ignoredWordsList = [];
 
   const NUDGE_THRESHOLD = 100;
+  const DAYS_FOR_NUDGE_MS = 7 * 24 * 60 * 60 * 1000;
   const SNOOZE_MS = 7 * 24 * 60 * 60 * 1000;
+
+  const CAFECITO_URL = 'https://cafecito.app/subtitle-translator';
+  const BMC_URL = 'https://www.buymeacoffee.com/maurobeltrl';
+  const REVIEW_URL = `https://chromewebstore.google.com/detail/${chrome.runtime.id}/reviews`;
+
+  const lang = (navigator.language || 'en').toLowerCase();
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+  const isSpanishOrAR = lang.startsWith('es') || tz.includes('Argentina') || tz.includes('Buenos_Aires');
+
+  function applyRegionalSupportUI(wordCount, reviewClicked) {
+    if (nudgeReviewBtn) {
+      nudgeReviewBtn.href = REVIEW_URL;
+      nudgeReviewBtn.style.display = reviewClicked ? 'none' : 'inline';
+      nudgeReviewBtn.textContent = isSpanishOrAR ? '⭐ Dejar reseña 5★' : '⭐ Leave a 5★ review';
+    }
+    if (footerReviewLink) {
+      footerReviewLink.href = REVIEW_URL;
+      footerReviewLink.textContent = isSpanishOrAR ? '⭐ Reseña 5★' : '⭐ Rate 5★';
+    }
+
+    if (isSpanishOrAR) {
+      if (nudgeTitleEl) nudgeTitleEl.textContent = '☕ ¿Te sirve Subtitle Translator?';
+      if (nudgeDescEl) {
+        nudgeDescEl.innerHTML = `¡Ya tradujiste <strong>${wordCount.toLocaleString()}</strong> palabras! La extensión es 100% gratis y sin anuncios. Si te suma, invitame un cafecito.`;
+      }
+      if (nudgePrimaryCta) {
+        nudgePrimaryCta.href = CAFECITO_URL;
+        nudgePrimaryCta.textContent = '☕ Invitame un Cafecito';
+        nudgePrimaryCta.className = 'nudge-cta cafecito';
+      }
+      if (nudgeAltCta) {
+        nudgeAltCta.href = BMC_URL;
+        nudgeAltCta.textContent = 'Buy Me a Coffee (USD)';
+      }
+      if (nudgeSnoozeBtn) nudgeSnoozeBtn.textContent = 'Más tarde';
+      if (nudgeNeverBtn) nudgeNeverBtn.textContent = 'No volver a mostrar';
+      if (footerPrimaryCta) {
+        footerPrimaryCta.href = CAFECITO_URL;
+        footerPrimaryCta.textContent = '☕ Invitame un Cafecito';
+        footerPrimaryCta.classList.add('cafecito');
+      }
+    } else {
+      if (nudgePrimaryCta) {
+        nudgePrimaryCta.href = BMC_URL;
+        nudgePrimaryCta.textContent = '💛 Buy Me a Coffee';
+        nudgePrimaryCta.className = 'nudge-cta bmc';
+      }
+      if (nudgeAltCta) {
+        nudgeAltCta.href = CAFECITO_URL;
+        nudgeAltCta.textContent = 'Cafecito (ARS)';
+      }
+      if (footerPrimaryCta) {
+        footerPrimaryCta.href = BMC_URL;
+        footerPrimaryCta.textContent = '💛 Buy Me a Coffee';
+        footerPrimaryCta.classList.remove('cafecito');
+      }
+    }
+  }
 
   // ── Load persisted settings & stats ───────────────────────────────────────
   chrome.storage.local.get([
     ...Object.keys(DEFAULTS),
     'wordsTranslated',
+    'installedAt',
     'supportNudgeDismissed',
     'supportSnoozeUntil',
+    'reviewClicked',
     'ignoredWords'
   ], (stored) => {
     const s = { ...DEFAULTS, ...stored };
+
+    // Ensure installedAt is recorded for time-based nudge
+    const installedAt = stored.installedAt || Date.now();
+    if (!stored.installedAt) {
+      chrome.storage.local.set({ installedAt });
+    }
 
     // Master Toggle
     applyToggle(s.isEnabled);
@@ -87,8 +161,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (wordsCountEl) wordsCountEl.textContent = formatted;
     if (nudgeWordsEl) nudgeWordsEl.textContent = formatted;
 
+    applyRegionalSupportUI(count, Boolean(stored.reviewClicked));
+
     const snoozed = stored.supportSnoozeUntil && Date.now() < stored.supportSnoozeUntil;
-    if (supportNudge && count >= NUDGE_THRESHOLD && !stored.supportNudgeDismissed && !snoozed) {
+    const hasEnoughUsage = count >= NUDGE_THRESHOLD || (Date.now() - installedAt >= DAYS_FOR_NUDGE_MS);
+    if (supportNudge && hasEnoughUsage && !stored.supportNudgeDismissed && !snoozed) {
       supportNudge.hidden = false;
     }
 
@@ -96,6 +173,13 @@ document.addEventListener('DOMContentLoaded', () => {
     ignoredWordsList = Array.isArray(stored.ignoredWords) ? stored.ignoredWords : [];
     renderIgnoredChips();
   });
+
+  if (nudgeReviewBtn) {
+    nudgeReviewBtn.addEventListener('click', () => {
+      chrome.storage.local.set({ reviewClicked: true });
+      nudgeReviewBtn.style.display = 'none';
+    });
+  }
 
   function renderIgnoredChips() {
     if (!ignoreChipsEl) return;

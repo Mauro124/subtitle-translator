@@ -39,15 +39,18 @@
       <span class="stats-text"><strong id="words-count">0</strong> words translated while watching</span>
     </div>
 
-    <!-- Smart Support Nudge (shown after >= 100 words translated) -->
+    <!-- Smart Support Nudge (shown after >= 100 words translated or 7 days) -->
     <div class="support-nudge" id="support-nudge" hidden>
-      <div class="nudge-title">☕ Enjoying Subtitle Translator?</div>
-      <p class="nudge-desc">
+      <div class="nudge-title" id="nudge-title">☕ Enjoying Subtitle Translator?</div>
+      <p class="nudge-desc" id="nudge-desc">
         You've already translated <strong id="nudge-words">0</strong> words! This extension is 100% free &amp; ad-free. If it helps you learn, consider supporting it.
       </p>
       <div class="nudge-actions">
-        <a href="https://cafecito.app/subtitle-translator" target="_blank" rel="noopener" class="nudge-cta">☕ Cafecito</a>
-        <a href="https://www.buymeacoffee.com/maurobeltrl" target="_blank" rel="noopener" class="nudge-cta secondary">💛 Coffee</a>
+        <a href="https://www.buymeacoffee.com/maurobeltrl" target="_blank" rel="noopener" class="nudge-cta" id="nudge-primary-cta">💛 Buy Me a Coffee</a>
+      </div>
+      <div class="nudge-sub-actions">
+        <a href="#" target="_blank" rel="noopener" class="nudge-review-btn" id="nudge-review-btn">⭐ Leave a 5★ review</a>
+        <a href="https://cafecito.app/subtitle-translator" target="_blank" rel="noopener" class="nudge-alt-link" id="nudge-alt-cta">Cafecito (ARS)</a>
       </div>
       <div class="nudge-dismiss">
         <button type="button" class="nudge-link" id="nudge-snooze">Maybe later</button>
@@ -187,19 +190,14 @@
 
     <div class="footer">
       <div class="support-footer">
-        <div class="support-links">
-          <a href="https://cafecito.app/subtitle-translator" class="support-btn" rel="noopener" target="_blank">
-            <img 
-              src="https://cdn.cafecito.app/imgs/buttons/button_2.png" 
-              srcset="https://cdn.cafecito.app/imgs/buttons/button_2.png 1x, https://cdn.cafecito.app/imgs/buttons/button_2_2x.png 2x, https://cdn.cafecito.app/imgs/buttons/button_2_3x.png 3x" 
-              alt="Invitame un café en cafecito.app" 
-            />
-          </a>
-          <a href="https://www.buymeacoffee.com/maurobeltrl" class="support-btn bmc" rel="noopener" target="_blank">
-            <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee">
-          </a>
+        <a href="https://www.buymeacoffee.com/maurobeltrl" class="footer-primary-cta" id="footer-primary-cta" rel="noopener" target="_blank">
+          💛 Buy Me a Coffee
+        </a>
+        <div class="footer-meta-links">
+          <a href="#" class="footer-text-link" id="footer-review-link" rel="noopener" target="_blank">⭐ Rate 5★</a>
+          <span class="footer-dot">·</span>
+          <button class="reset-btn" id="reset-btn">Reset to defaults</button>
         </div>
-        <button class="reset-btn" id="reset-btn">Reset to defaults</button>
       </div>
     </div>
 
