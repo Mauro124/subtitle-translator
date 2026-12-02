@@ -5,6 +5,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.0] - 2026-12-02
+
+### Added
+- **Multi-Platform Adapters**: Added `PrimeAdapter` (Amazon Prime Video) and `AppleAdapter` (Apple TV+).
+- **Collision-Free Label Positioning**: Added 2D bounding-box collision detection with horizontal nudging, edge clamping, and vertical staggering for adjacent subtitle labels.
+- **Morphological & Irregular Lookup**: Added regular suffix fallbacks (`-s`, `-es`, `-ies`, `-ed`, `-ing`, `-ly`) and `IRREGULAR_FORMS` map (`went → go`, `caught → catch`, etc.).
+- **Bidirectional Contraction Matching**: Automatic matching between contracted and expanded forms (`don't` ↔ `do not`, `gonna` → `going to`, etc.).
+- **On-Device AI Fallback**: Integrated Chrome Built-in `Translator` API as a zero-cost, offline-capable fallback for unknown words when supported by the browser.
+- **Ignored / Known Words List**: Users can add/remove words and phrases in the popup to hide translations they already know.
+- **Progress Counter & Smart Support Nudge**: Tracks translated words locally and displays a dismissible, region-aware support card + Chrome Web Store 5★ review prompt after 100 words or 7 days.
+- **Automated Tests & CI**: Added zero-dependency `node:test` suite (`tests/translator.test.js`) and GitHub Actions workflow with automatic jsDelivr CDN cache purging.
+
+### Changed
+- **jsDelivr CDN Sync + Gist Fallback**: Migrated remote dictionary sync from two-step `api.github.com` calls to jsDelivr CDN with `ETag` (`304`) caching and Gist raw fallback, and synced `dictionary.json` to 3,194 entries.
+- **SPA Navigation & Positioning**: Replaced heavy `document` `MutationObserver` with lightweight URL tracking and updated second-line detection to be relative to the video overlay height.
+- **Popup Polish**: Live preview now includes structural words, removed external Google Fonts dependency, and unified footer to a single regional primary CTA.
+
+### Fixed
+- Normalized dictionary keys to lowercase and straight apostrophes on load, fixing 53 previously unmatched uppercase entries.
+- Fixed interval leaks on SPA navigation in `reset()`.
+
 ## [1.5.0] - 2026-04-27
 
 ### Added
