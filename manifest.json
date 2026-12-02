@@ -48,6 +48,8 @@
         "adapters/netflix.js",
         "adapters/youtube.js",
         "adapters/disney.js",
+        "adapters/prime.js",
+        "adapters/apple.js",
         "content.js"
       ],
       "css": [

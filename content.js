@@ -6,9 +6,6 @@ console.log('ST: Content script loaded');
 let DICTIONARY = new Map();
 const LEVEL_MAP = { 'A1': 1, 'A2': 2, 'B1': 3, 'B2': 4, 'C1': 5, 'C2': 6 };
 
-// Sorted phrase keys by descending word-count for longest-match-first lookup.
-let PHRASE_KEYS = [];
-
 class SubtitleTranslator {
   constructor() {
     this.overlay = null;
@@ -20,6 +17,7 @@ class SubtitleTranslator {
     this.showConnectors = true;
     this.checkReadyInterval = null;
     this.sentinelInterval = null;
+    this.placedLabels = [];
     
     // Appearance defaults
     this.labelColor      = '#00ff00';
@@ -32,6 +30,8 @@ class SubtitleTranslator {
       new NetflixAdapter(),
       new YouTubeAdapter(),
       new DisneyAdapter(),
+      new PrimeAdapter(),
+      new AppleAdapter(),
       new BaseAdapter() // Generic fallback
     ];
     this.activeAdapter = null;
@@ -128,11 +128,13 @@ class SubtitleTranslator {
    * @param {Object} data 
    */
   processDictionary(data) {
-    DICTIONARY = new Map(Object.entries(data));
-
-    PHRASE_KEYS = [...DICTIONARY.keys()]
-      .filter(k => k.includes(' '))
-      .sort((a, b) => b.split(' ').length - a.split(' ').length);
+    DICTIONARY = new Map();
+    for (const [key, value] of Object.entries(data)) {
+      const normalizedKey = key.toLowerCase().replace(/[\u2018\u2019]/g, "'");
+      if (!DICTIONARY.has(normalizedKey)) {
+        DICTIONARY.set(normalizedKey, value);
+      }
+    }
 
     this.isDictionaryLoaded = true;
   }
@@ -197,16 +199,18 @@ class SubtitleTranslator {
    * Set up observers for navigation (SPA) and fullscreen.
    */
   setupObservers() {
-    // 1. SPA Navigation Tracking (URL Observer)
+    // 1. SPA Navigation Tracking (lightweight URL polling + navigation events)
     let lastUrl = window.location.href;
-    const urlObserver = new MutationObserver(() => {
+    const checkUrlChange = () => {
       if (window.location.href !== lastUrl) {
         lastUrl = window.location.href;
         console.log('ST: URL changed — re-detecting platform and engine.');
         this.reset();
       }
-    });
-    urlObserver.observe(document, { subtree: true, childList: true });
+    };
+    window.addEventListener('popstate', checkUrlChange);
+    window.addEventListener('yt-navigate-finish', checkUrlChange);
+    setInterval(checkUrlChange, 1000);
 
     // 2. Fullscreen Support
     document.addEventListener('fullscreenchange', () => {
@@ -222,10 +226,11 @@ class SubtitleTranslator {
    * Reset the engine state.
    */
   reset() {
-    if (this.observer) this.observer.disconnect();
-    this.clearOverlay();
+    this.stopEngine();
     this.detectPlatform();
-    this.startEngine();
+    if (this.isEnabled) {
+      this.startEngine();
+    }
   }
 
   /**
@@ -317,13 +322,14 @@ class SubtitleTranslator {
 
   processNode(node) {
     if (!node) return;
+    const nodeIsQuestion = (node.textContent || '').trim().endsWith('?');
     if (node.nodeType === Node.TEXT_NODE) {
-      this.checkAndTranslateText(node);
+      this.checkAndTranslateText(node, nodeIsQuestion);
     } else if (node.nodeType === Node.ELEMENT_NODE) {
       const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT, null, false);
       let textNode;
       while (textNode = walker.nextNode()) {
-        this.checkAndTranslateText(textNode);
+        this.checkAndTranslateText(textNode, nodeIsQuestion);
       }
     }
   }
@@ -335,12 +341,57 @@ class SubtitleTranslator {
     return entry.translation;
   }
 
-  checkAndTranslateText(textNode) {
+  lookupWord(word) {
+    const exact = DICTIONARY.get(word);
+    if (exact) return exact;
+    if (word.length <= 3) return undefined;
+
+    const candidates = [];
+    if (word.endsWith('ies') && word.length > 4) {
+      candidates.push(word.slice(0, -3) + 'y');
+    }
+    if (word.endsWith('es') && word.length > 4) {
+      candidates.push(word.slice(0, -2));
+    }
+    if (word.endsWith('s') && !word.endsWith('ss')) {
+      candidates.push(word.slice(0, -1));
+    }
+    if (word.endsWith('ied') && word.length > 4) {
+      candidates.push(word.slice(0, -3) + 'y');
+    }
+    if (word.endsWith('ed') && word.length > 4) {
+      candidates.push(word.slice(0, -2));
+      candidates.push(word.slice(0, -1));
+      const stem = word.slice(0, -2);
+      if (stem.length >= 3 && stem[stem.length - 1] === stem[stem.length - 2]) {
+        candidates.push(stem.slice(0, -1));
+      }
+    }
+    if (word.endsWith('ing') && word.length > 5) {
+      const stem = word.slice(0, -3);
+      candidates.push(stem);
+      candidates.push(stem + 'e');
+      if (stem.length >= 3 && stem[stem.length - 1] === stem[stem.length - 2]) {
+        candidates.push(stem.slice(0, -1));
+      }
+    }
+    if (word.endsWith('ly') && word.length > 4) {
+      candidates.push(word.slice(0, -2));
+    }
+
+    for (const c of candidates) {
+      const hit = DICTIONARY.get(c);
+      if (hit) return hit;
+    }
+    return undefined;
+  }
+
+  checkAndTranslateText(textNode, nodeIsQuestion = false) {
     const originalText = textNode.textContent;
     if (!originalText || originalText.trim().length < 3) return;
 
-    const isQuestion = originalText.trim().endsWith('?');
-    const TOKEN_RE = /([a-zA-Z']+)|([^a-zA-Z']+)/g;
+    const isQuestion = nodeIsQuestion || originalText.trim().endsWith('?');
+    const TOKEN_RE = /([a-zA-Z'\u2018\u2019]+)|([^a-zA-Z'\u2018\u2019]+)/g;
     const tokens = [];
     let m;
     while ((m = TOKEN_RE.exec(originalText)) !== null) {
@@ -367,7 +418,7 @@ class SubtitleTranslator {
         const firstToken = wordTokens[wi];
         const lastToken  = wordTokens[wi + len - 1];
         const candidate  = originalText.slice(firstToken.start, lastToken.end).toLowerCase()
-          .replace(/['']/g, "'");
+          .replace(/[\u2018\u2019]/g, "'");
 
         const entry = DICTIONARY.get(candidate);
         if (entry) {
@@ -390,8 +441,8 @@ class SubtitleTranslator {
       if (matched) continue;
 
       const token = wordTokens[wi];
-      const normalized = token.text.toLowerCase();
-      const entry = DICTIONARY.get(normalized);
+      const normalized = token.text.toLowerCase().replace(/[\u2018\u2019]/g, "'");
+      const entry = this.lookupWord(normalized);
       if (entry) {
         const lvl = LEVEL_MAP[entry.level] || 6;
         if (lvl >= this.selectedLevelValue) {
@@ -406,6 +457,68 @@ class SubtitleTranslator {
     }
   }
 
+  resolveLabelPosition(centerX, baseTop, width, height, overlayWidth, isSecondLine, placedLabels) {
+    const GAP = 6;
+    const VGAP = 3;
+    const EDGE_PAD = 4;
+    const MAX_NUDGE = 28;
+
+    const minX = width / 2 + EDGE_PAD;
+    const maxX = Math.max(minX, overlayWidth - width / 2 - EDGE_PAD);
+    const clampedX = Math.max(minX, Math.min(maxX, centerX));
+
+    const makeBox = (cx, top) => ({
+      left: cx - width / 2,
+      right: cx + width / 2,
+      top,
+      bottom: top + height
+    });
+
+    const hasOverlap = (box) => placedLabels.some(p =>
+      !(box.right + GAP <= p.left ||
+        box.left >= p.right + GAP ||
+        box.bottom + 2 <= p.top ||
+        box.top >= p.bottom + 2)
+    );
+
+    const clampedBaseTop = Math.max(2, baseTop);
+    let candidate = makeBox(clampedX, clampedBaseTop);
+
+    // 1. Try initial position
+    if (!hasOverlap(candidate)) {
+      return { centerX: clampedX, top: clampedBaseTop, box: candidate };
+    }
+
+    // 2. Try a small horizontal nudge to the right of the colliding label
+    const blocker = placedLabels.find(p =>
+      !(candidate.right + GAP <= p.left ||
+        candidate.left >= p.right + GAP ||
+        candidate.bottom + 2 <= p.top ||
+        candidate.top >= p.bottom + 2)
+    );
+    if (blocker) {
+      const nudgedX = blocker.right + GAP + width / 2;
+      if (nudgedX <= maxX && Math.abs(nudgedX - clampedX) <= MAX_NUDGE) {
+        const nudgedBox = makeBox(nudgedX, clampedBaseTop);
+        if (!hasOverlap(nudgedBox)) {
+          return { centerX: nudgedX, top: clampedBaseTop, box: nudgedBox };
+        }
+      }
+    }
+
+    // 3. Fall back to vertical staggering (keep centered over the word)
+    for (let tier = 1; tier <= 3; tier++) {
+      const offset = tier * (height + VGAP);
+      const tieredTop = Math.max(2, isSecondLine ? clampedBaseTop + offset : clampedBaseTop - offset);
+      const tieredBox = makeBox(clampedX, tieredTop);
+      if (!hasOverlap(tieredBox)) {
+        return { centerX: clampedX, top: tieredTop, box: tieredBox };
+      }
+    }
+
+    return { centerX: clampedX, top: clampedBaseTop, box: candidate };
+  }
+
   injectTranslation(textNode, startOffset, endOffset, translation, isConnector = false) {
     if (!this.overlay) return;
 
@@ -417,35 +530,44 @@ class SubtitleTranslator {
       const rect = range.getBoundingClientRect();
       const overlayRect = this.overlay.getBoundingClientRect();
 
-      if (overlayRect.width === 0) return;
+      if (overlayRect.width === 0 || overlayRect.height === 0) return;
 
       const left = rect.left - overlayRect.left + (rect.width / 2);
+      const relativeTop = rect.top - overlayRect.top;
       
-      // Generic line detection (simple heuristic)
-      let isSecondLine = false;
-      const windowHeight = window.innerHeight;
-      if (rect.top > windowHeight * 0.8) {
-        isSecondLine = true;
-      }
+      // Generic line detection relative to the video overlay (works in fullscreen & windowed)
+      const isSecondLine = relativeTop > overlayRect.height * 0.85;
 
       const label = document.createElement('span');
       label.className = isConnector ? 'nwt-translation nwt-connector' : 'nwt-translation';
       label.textContent = translation;
       label.style.left = `${left}px`;
-
-      if (isSecondLine) {
-        label.style.top = `${rect.bottom - overlayRect.top}px`;
-        label.style.transform = `translate(-50%, 15%)`;
-      } else {
-        label.style.top = `${rect.top - overlayRect.top}px`;
-        label.style.transform = `translate(-50%, -125%)`;
-      }
+      label.style.transform = 'translateX(-50%)';
 
       this.overlay.appendChild(label);
+
+      const lw = label.offsetWidth;
+      const lh = label.offsetHeight;
+      if (lw > 0 && lh > 0) {
+        const baseTop = isSecondLine
+          ? (rect.bottom - overlayRect.top + 3)
+          : (relativeTop - lh - 4);
+        const pos = this.resolveLabelPosition(
+          left, baseTop, lw, lh, overlayRect.width, isSecondLine, this.placedLabels
+        );
+        label.style.left = `${pos.centerX}px`;
+        label.style.top = `${pos.top}px`;
+        this.placedLabels.push(pos.box);
+      } else {
+        label.style.top = isSecondLine
+          ? `${rect.bottom - overlayRect.top + 3}px`
+          : `${relativeTop}px`;
+      }
     } catch (e) {}
   }
 
   clearOverlay() {
+    this.placedLabels = [];
     if (this.overlay) {
       this.overlay.innerHTML = '';
     }

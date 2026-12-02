@@ -32,9 +32,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const connectorInput  = document.getElementById('connector-color');
   const connectorPresets = document.querySelectorAll('.color-preset[data-target="connector"]');
 
-  const previewLabel    = document.getElementById('preview-label');
-  const resetBtn        = document.getElementById('reset-btn');
-  const reloadBtn       = document.getElementById('reload-btn');
+  const previewLabel     = document.getElementById('preview-label');
+  const previewConnector = document.getElementById('preview-connector');
+  const resetBtn         = document.getElementById('reset-btn');
+  const reloadBtn        = document.getElementById('reload-btn');
 
   // ── Load persisted settings ───────────────────────────────────────────────
   chrome.storage.local.get(Object.keys(DEFAULTS), (stored) => {
@@ -56,7 +57,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     markActivePreset(colorPresets,    s.labelColor);
     markActivePreset(connectorPresets, s.connectorColor);
-    updatePreview(s.labelColor, s.labelFontSize, s.labelFontFamily);
+    updatePreview(s.labelColor, s.labelFontSize, s.labelFontFamily, s.connectorColor, s.showConnectors);
   });
 
   // ── Master Toggle ─────────────────────────────────────────────────────────
@@ -122,12 +123,14 @@ document.addEventListener('DOMContentLoaded', () => {
   // ── Connector visibility & color ──────────────────────────────────────────
   connectorToggle.addEventListener('change', () => {
     chrome.storage.local.set({ showConnectors: connectorToggle.checked });
+    updatePreview(colorInput.value, +fontSizeSlider.value, fontFamilySel.value, connectorInput.value, connectorToggle.checked);
   });
 
   connectorInput.addEventListener('input', () => {
     const color = connectorInput.value;
     markActivePreset(connectorPresets, color);
     chrome.storage.local.set({ connectorColor: color });
+    updatePreview(colorInput.value, +fontSizeSlider.value, fontFamilySel.value, color, connectorToggle.checked);
   });
 
   connectorPresets.forEach(btn => {
@@ -136,6 +139,7 @@ document.addEventListener('DOMContentLoaded', () => {
       connectorInput.value = color;
       markActivePreset(connectorPresets, color);
       chrome.storage.local.set({ connectorColor: color });
+      updatePreview(colorInput.value, +fontSizeSlider.value, fontFamilySel.value, color, connectorToggle.checked);
     });
   });
 
@@ -152,7 +156,7 @@ document.addEventListener('DOMContentLoaded', () => {
       connectorInput.value  = DEFAULTS.connectorColor;
       markActivePreset(colorPresets,    DEFAULTS.labelColor);
       markActivePreset(connectorPresets, DEFAULTS.connectorColor);
-      updatePreview(DEFAULTS.labelColor, DEFAULTS.labelFontSize, DEFAULTS.labelFontFamily);
+      updatePreview(DEFAULTS.labelColor, DEFAULTS.labelFontSize, DEFAULTS.labelFontFamily, DEFAULTS.connectorColor, DEFAULTS.showConnectors);
     });
   });
 
@@ -166,10 +170,16 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // ── Helpers ───────────────────────────────────────────────────────────────
-  function updatePreview(color, size, family) {
+  function updatePreview(color, size, family, connectorColor = connectorInput.value, showConnectors = connectorToggle.checked) {
     previewLabel.style.color      = color;
     previewLabel.style.fontSize   = `${size}px`;
     previewLabel.style.fontFamily = family;
+    if (previewConnector) {
+      previewConnector.style.color      = connectorColor;
+      previewConnector.style.fontSize   = `${Math.max(10, size - 2)}px`;
+      previewConnector.style.fontFamily = family;
+      previewConnector.style.display    = showConnectors ? 'inline' : 'none';
+    }
   }
 
   function markActivePreset(presets, activeColor) {

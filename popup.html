@@ -3,9 +3,6 @@
 <head>
   <meta charset="UTF-8">
   <title>Subtitle Translator</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
@@ -104,6 +101,7 @@
       <div class="preview-box">
         <span class="preview-label" id="preview-label">traducción</span>
         <span class="preview-word">Netflix</span>
+        <span class="preview-label" id="preview-connector" style="margin-left: 8px; font-weight: normal;">pero</span>
       </div>
     </section>
 
@@ -145,7 +143,7 @@
       <div class="control-row">
         <button class="reload-btn" id="reload-btn">Reload Page</button>
       </div>
-      <p class="hint">Reloads the page to apply level and style changes.</p>
+      <p class="hint">Force-reloads the current tab if subtitles appear out of sync.</p>
     </section>
 
     <div class="footer">
